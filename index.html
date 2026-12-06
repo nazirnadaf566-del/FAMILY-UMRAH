@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Umrah Fund</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; }
+    .gold-gradient { background: linear-gradient(135deg, #065f46 0%, #047857 60%, #b45309 100%); }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 gold-gradient">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-8">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 text-2xl font-bold mb-3">🕋</div>
+        <h1 id="loginGroupTitle" class="text-2xl font-bold text-slate-900">FAMILY UMRAH FUND</h1>
+        <p class="text-sm text-slate-500 mt-1">Sign in to view savings, transfers & rotation</p>
+      </div>
+      <div class="space-y-4">
+        <input type="text" id="loginUser" autocapitalize="none" placeholder="Username (admin or member1..8)"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-lg" />
+        <input type="password" id="loginPass" autocapitalize="none" placeholder="Password"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-lg" />
+        <p id="loginError" class="text-red-600 text-sm hidden">Invalid username or password.</p>
+        <button type="button" onclick="handleLogin()"
+          class="w-full py-2.5 bg-emerald-700 text-white font-semibold rounded-lg">Sign In</button>
+      </div>
+      <div class="mt-5 pt-4 border-t text-xs text-slate-500">
+        <p><strong>Admin:</strong> admin / admin123 · <strong>Members:</strong> member1–8 / umrah123</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appScreen" class="hidden pb-12">
+    <header class="gold-gradient text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 id="headerGroupName" class="text-xl font-bold">FAMILY UMRAH FUND</h1>
+          <p class="text-xs text-emerald-100">User: <span id="currentUserLabel" class="font-semibold"></span>
+            <span id="adminBadge" class="hidden ml-2 px-2 py-0.5 bg-amber-500 text-slate-900 rounded-full text-[11px] font-bold">ADMIN</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="unlockAdminBtn" onclick="promptAdminCode()"
+            class="hidden px-3 py-1.5 bg-amber-400 text-slate-900 text-xs font-bold rounded-lg">🔒 Unlock Edit</button>
+          <span id="unlockedIndicator"
+            class="hidden px-3 py-1.5 bg-emerald-900/70 text-amber-300 text-xs font-semibold rounded-lg">🔓 Edit Active</span>
+          <button type="button" onclick="downloadPDF()"
+            class="px-3 py-1.5 bg-white text-emerald-800 text-xs font-bold rounded-lg">📄 Yearly PDF</button>
+          <button type="button" onclick="logout()"
+            class="px-3 py-1.5 bg-emerald-950/60 text-white text-xs rounded-lg">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="pdfExportArea" class="max-w-6xl mx-auto px-4 mt-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border">
+        <div class="flex items-center gap-3">
+          <label class="text-sm font-semibold">Year:</label>
+          <select id="yearSelect" onchange="changeYear(this.value)" class="px-3 py-1.5 border rounded-lg text-sm font-bold text-emerald-800 bg-emerald-50">
+            <option value="2025">2025</option><option value="2026" selected>2026</option>
+            <option value="2027">2027</option><option value="2028">2028</option>
+          </select>
+        </div>
+        <span class="text-xs text-slate-500">Rule: <strong>1 Family Every 2 Years</strong> · Carry-forward enabled</span>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Year Collected</p><p id="kpiYearCollected" class="text-xl font-bold text-emerald-700">₹0</p><p id="kpiYearTarget" class="text-[11px] text-slate-500">Target: ₹1,20,000</p></div>
+        <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">2-Year Pool</p><p id="kpiTwoYearPool" class="text-xl font-bold text-amber-700">₹2,40,000</p><p class="text-[11px] text-slate-500">8 × ₹15k × 2 Yrs</p></div>
+        <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Trips Spent</p><p id="kpiTotalSpent" class="text-xl font-bold">₹0</p><p class="text-[11px] text-slate-500">Tickets + Shopping</p></div>
+        <div class="bg-white p-4 rounded-xl border border-emerald-300 bg-emerald-50/40"><p class="text-xs text-emerald-800">Carry-Forward Balance</p><p id="kpiNetBalance" class="text-xl font-bold text-emerald-800">₹0</p><p class="text-[11px] text-emerald-700">All Collected − Trips</p></div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 border-b pb-2" data-html2canvas-ignore="true">
+        <button type="button" onclick="switchTab('payments')" id="tab-payments" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white">1. Payments</button>
+        <button type="button" onclick="switchTab('transfers')" id="tab-transfers" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold bg-white border">2. Dated Transfers</button>
+        <button type="button" onclick="switchTab('trips')" id="tab-trips" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold bg-white border">3. Umrah Trips</button>
+        <button type="button" onclick="switchTab('settings')" id="tab-settings" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold bg-white border">4. Settings & Backup</button>
+      </div>
+
+      <!-- PAYMENTS -->
+      <section id="sec-payments" class="space-y-4">
+        <div id="addPaymentBox" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-xl" data-html2canvas-ignore="true">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <select id="payMemberSelect" class="px-3 py-2 border rounded-lg text-sm bg-white"></select>
+            <input type="number" id="payAmount" placeholder="Amount (₹)" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="date" id="payDate" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="text" id="payNote" placeholder="Note" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <button type="button" onclick="addPayment()" class="bg-emerald-700 text-white font-semibold rounded-lg text-sm py-2">Save Payment</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border overflow-x-auto">
+          <div class="px-4 py-3 border-b font-bold text-sm">Member Progress (<span class="activeYearText">2026</span>) · Target ₹<span id="tableTargetLabel">15,000</span></div>
+          <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-2">Member</th><th class="px-4 py-2">Paid</th><th class="px-4 py-2">Remaining</th><th class="px-4 py-2">Progress</th><th class="px-4 py-2">Changed On</th></tr></thead><tbody id="memberProgressBody" class="divide-y"></tbody></table>
+        </div>
+        <div class="bg-white rounded-xl border overflow-x-auto">
+          <div class="px-4 py-3 border-b font-bold text-sm">Payment History (<span class="activeYearText">2026</span>)</div>
+          <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-2">Member</th><th class="px-4 py-2">Amount</th><th class="px-4 py-2">Date</th><th class="px-4 py-2">Note</th><th class="px-4 py-2">Edited On</th><th class="px-4 py-2 admin-col hidden">Action</th></tr></thead><tbody id="paymentHistoryBody" class="divide-y"></tbody></table>
+        </div>
+      </section>
+
+      <!-- TRANSFERS -->
+      <section id="sec-transfers" class="hidden space-y-4">
+        <div id="addTransferBox" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-xl" data-html2canvas-ignore="true">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <input type="date" id="trDate" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="number" id="trAmount" placeholder="Amount (₹)" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="text" id="trRecipient" placeholder="Recipient / Family" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="text" id="trNote" placeholder="Details" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <button type="button" onclick="addTransfer()" class="bg-emerald-700 text-white font-semibold rounded-lg text-sm py-2">Add Transfer</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border overflow-x-auto">
+          <div class="px-4 py-3 border-b flex justify-between font-bold text-sm"><span>Dated Fund Transfers</span><span class="text-emerald-700">Total: ₹<span id="totalTransferredLabel">0</span></span></div>
+          <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-2">Date</th><th class="px-4 py-2">Amount</th><th class="px-4 py-2">Recipient</th><th class="px-4 py-2">Details</th><th class="px-4 py-2">Edited On</th><th class="px-4 py-2 admin-col hidden">Action</th></tr></thead><tbody id="transferHistoryBody" class="divide-y"></tbody></table>
+        </div>
+      </section>
+
+      <!-- TRIPS -->
+      <section id="sec-trips" class="hidden space-y-4">
+        <div id="addTripBox" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-xl" data-html2canvas-ignore="true">
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+            <input type="text" id="tripCycle" placeholder="Cycle (2025-2026)" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="text" id="tripFamily" placeholder="Family" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="number" id="tripTicketCost" placeholder="Tickets (₹)" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="number" id="tripShoppingCost" placeholder="Shopping (₹)" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="text" id="tripNotes" placeholder="Notes" class="px-3 py-2 border rounded-lg text-sm bg-white" />
+            <button type="button" onclick="addTrip()" class="bg-emerald-700 text-white font-semibold rounded-lg text-sm py-2">Save Trip</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border overflow-x-auto">
+          <div class="px-4 py-3 border-b font-bold text-sm">Umrah Trips & Carry-Forward</div>
+          <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-2">Cycle</th><th class="px-4 py-2">Family</th><th class="px-4 py-2">Tickets</th><th class="px-4 py-2">Shopping</th><th class="px-4 py-2">Total</th><th class="px-4 py-2">Notes</th><th class="px-4 py-2">Edited On</th><th class="px-4 py-2 admin-col hidden">Action</th></tr></thead><tbody id="tripHistoryBody" class="divide-y"></tbody></table>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="sec-settings" class="hidden space-y-4" data-html2canvas-ignore="true">
+        <div class="bg-white p-4 rounded-xl border flex flex-wrap justify-between items-center gap-3">
+          <span class="font-bold text-sm">Backup & Restore Data</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportBackup()" class="px-3 py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg">⬇️ Export JSON</button>
+            <label class="px-3 py-2 bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer">⬆️ Import JSON<input type="file" accept=".json" onchange="importBackup(event)" class="hidden" /></label>
+          </div>
+        </div>
+        <div id="adminSettingsPanel" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-xl border space-y-3">
+            <h3 class="font-bold text-sm">Fund & Password Settings</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="setGroupName" placeholder="Group Name" class="px-3 py-2 border rounded text-sm" />
+              <input type="number" id="setYearlyTarget" placeholder="Yearly Target" class="px-3 py-2 border rounded text-sm" />
+              <input type="number" id="setTwoYearBudget" placeholder="2-Yr Budget" class="px-3 py-2 border rounded text-sm" />
+              <input type="text" id="setEditCode" placeholder="Edit Code" class="px-3 py-2 border rounded text-sm" />
+              <input type="text" id="setAdminPass" placeholder="Admin Password" class="px-3 py-2 border rounded text-sm" />
+            </div>
+            <button type="button" onclick="saveGeneralSettings()" class="px-4 py-2 bg-emerald-700 text-white text-xs font-semibold rounded-lg">Save Settings</button>
+          </div>
+          <div class="bg-white p-4 rounded-xl border space-y-3">
+            <h3 class="font-bold text-sm">Members & Passwords</h3>
+            <div id="memberSettingsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <button type="button" onclick="saveMemberSettings()" class="px-4 py-2 bg-emerald-700 text-white text-xs font-semibold rounded-lg">Save Members</button>
+          </div>
+        </div>
+        <div id="nonAdminSettingsNotice" class="bg-slate-100 p-4 rounded-xl text-xs text-slate-600">Sign in as admin and unlock Edit Mode (786786) to edit settings.</div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

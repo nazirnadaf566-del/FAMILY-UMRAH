@@ -1,31 +1,25 @@
 const STORAGE_KEY = 'family_umrah_fund_v2';
 
-function nowStamp() {
-  const d = new Date();
-  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
-    ', ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-}
-
 const defaultData = {
   settings: { groupName: 'FAMILY UMRAH FUND', adminUser: 'admin', adminPass: 'admin123', editCode: '786786', yearlyTarget: 15000, twoYearBudget: 240000 },
   members: [
-    { id: 1, username: 'member1', password: 'umrah123', name: 'Member 1 (Husenbi)', updatedAt: 'Initial' },
-    { id: 2, username: 'member2', password: 'umrah123', name: 'Member 2 (Noorjahan)', updatedAt: 'Initial' },
-    { id: 3, username: 'member3', password: 'umrah123', name: 'Member 3 (Shahjahan)', updatedAt: 'Initial' },
-    { id: 4, username: 'member4', password: 'umrah123', name: 'Member 4 (Safi)', updatedAt: 'Initial' },
-    { id: 5, username: 'member5', password: 'umrah123', name: 'Member 5 (Aslam)', updatedAt: 'Initial' },
-    { id: 6, username: 'member6', password: 'umrah123', name: 'Member 6 (Nazir)', updatedAt: 'Initial' },
-    { id: 7, username: 'member7', password: 'umrah123', name: 'Member 7 (Issac)', updatedAt: 'Initial' },
-    { id: 8, username: 'member8', password: 'umrah123', name: 'Member 8', updatedAt: 'Initial' }
+    { id: 1, username: 'member1', password: 'umrah123', name: 'Member 1 (Husenbi)' },
+    { id: 2, username: 'member2', password: 'umrah123', name: 'Member 2 (Noorjahan)' },
+    { id: 3, username: 'member3', password: 'umrah123', name: 'Member 3 (Shahjahan)' },
+    { id: 4, username: 'member4', password: 'umrah123', name: 'Member 4 (Safi)' },
+    { id: 5, username: 'member5', password: 'umrah123', name: 'Member 5 (Aslam)' },
+    { id: 6, username: 'member6', password: 'umrah123', name: 'Member 6 (Nazir)' },
+    { id: 7, username: 'member7', password: 'umrah123', name: 'Member 7 (Issac)' },
+    { id: 8, username: 'member8', password: 'umrah123', name: 'Member 8' }
   ],
   payments: [],
   transfers: [
-    { id: 101, date: '2025-01-10', amount: 50000, recipient: 'Umrah Trip Account', note: '1st Transfer (₹50K)', updatedAt: '07 Dec 2026' },
-    { id: 102, date: '2025-01-25', amount: 90000, recipient: 'Umrah Trip Account', note: '2nd Transfer (₹90K)', updatedAt: '07 Dec 2026' },
-    { id: 103, date: '2025-02-05', amount: 60000, recipient: 'Umrah Trip Account', note: '3rd Transfer (₹60K)', updatedAt: '07 Dec 2026' }
+    { id: 101, date: '2025-01-10', amount: 50000, recipient: 'Umrah Trip Account', note: '1st Transfer (₹50K)' },
+    { id: 102, date: '2025-01-25', amount: 90000, recipient: 'Umrah Trip Account', note: '2nd Transfer (₹90K)' },
+    { id: 103, date: '2025-02-05', amount: 60000, recipient: 'Umrah Trip Account', note: '3rd Transfer (₹60K)' }
   ],
   trips: [
-    { id: 201, cycle: '2025-2026', family: 'Round 1 Family', ticketCost: 196000, shoppingCost: 4000, notes: '₹1,96,000 tickets + ₹4,000 shopping from ₹2,00,000', updatedAt: '07 Dec 2026' }
+    { id: 201, cycle: '2025-2026', family: 'Round 1 Family', ticketCost: 196000, shoppingCost: 4000, notes: '₹1,96,000 tickets + ₹4,000 shopping from ₹2,00,000' }
   ]
 };
 
@@ -62,7 +56,7 @@ function logout() {
 }
 
 function promptAdminCode() {
-  const code = prompt('Enter Admin Edit Code (786786):');
+  const code = prompt('Enter Admin Edit Code:');
   if (code === state.settings.editCode) {
     isUnlocked = true;
     document.getElementById('unlockAdminBtn').classList.add('hidden');
@@ -81,8 +75,8 @@ function switchTab(tab) {
   ['payments', 'transfers', 'trips', 'settings'].forEach(t => {
     document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
     document.getElementById('tab-' + t).className = (t === tab)
-      ? 'tab-btn px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white'
-      : 'tab-btn px-3 py-2 rounded-lg text-xs font-semibold bg-white border';
+      ? 'tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-sm transition'
+      : 'tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
   });
 }
 
@@ -93,7 +87,7 @@ function addPayment() {
   const date = document.getElementById('payDate').value;
   const note = document.getElementById('payNote').value.trim() || 'Contribution';
   if (!amount || !date) return alert('Enter amount and date.');
-  state.payments.unshift({ id: Date.now(), memberId, year: date.split('-')[0] || activeYear, amount, date, note, updatedAt: nowStamp() });
+  state.payments.unshift({ id: Date.now(), memberId, year: date.split('-')[0] || activeYear, amount, date, note });
   document.getElementById('payAmount').value = ''; document.getElementById('payNote').value = '';
   saveState();
 }
@@ -104,7 +98,7 @@ function addTransfer() {
   const date = document.getElementById('trDate').value, amount = parseFloat(document.getElementById('trAmount').value);
   const recipient = document.getElementById('trRecipient').value.trim(), note = document.getElementById('trNote').value.trim();
   if (!date || !amount || !recipient) return alert('Enter date, amount, and recipient.');
-  state.transfers.unshift({ id: Date.now(), date, amount, recipient, note, updatedAt: nowStamp() });
+  state.transfers.unshift({ id: Date.now(), date, amount, recipient, note });
   document.getElementById('trAmount').value = ''; document.getElementById('trRecipient').value = ''; document.getElementById('trNote').value = '';
   saveState();
 }
@@ -116,7 +110,7 @@ function addTrip() {
   const ticketCost = parseFloat(document.getElementById('tripTicketCost').value) || 0, shoppingCost = parseFloat(document.getElementById('tripShoppingCost').value) || 0;
   const notes = document.getElementById('tripNotes').value.trim();
   if (!cycle || !family) return alert('Enter cycle and family.');
-  state.trips.unshift({ id: Date.now(), cycle, family, ticketCost, shoppingCost, notes, updatedAt: nowStamp() });
+  state.trips.unshift({ id: Date.now(), cycle, family, ticketCost, shoppingCost, notes });
   saveState();
 }
 function deleteTrip(id) { if (isUnlocked && confirm('Delete?')) { state.trips = state.trips.filter(t => t.id !== id); saveState(); } }
@@ -135,8 +129,8 @@ function saveMemberSettings() {
   if (!isUnlocked) return;
   state.members.forEach(m => {
     const n = document.getElementById('mName_' + m.id).value.trim(), p = document.getElementById('mPass_' + m.id).value.trim();
-    if (n && n !== m.name) { m.name = n; m.updatedAt = nowStamp(); }
-    if (p && p !== m.password) { m.password = p; m.updatedAt = nowStamp(); }
+    if (n) m.name = n;
+    if (p) m.password = p;
   });
   saveState(); alert('Members saved!');
 }
@@ -166,18 +160,18 @@ function renderAll() {
     const mPays = yearPayments.filter(p => p.memberId === m.id);
     const paid = mPays.reduce((s, p) => s + p.amount, 0);
     const pct = Math.min(100, Math.round((paid / state.settings.yearlyTarget) * 100));
-    return `<tr><td class="px-4 py-2 font-semibold">${m.name}</td><td class="px-4 py-2 font-bold text-emerald-700">₹${fmt(paid)}</td><td class="px-4 py-2">₹${fmt(Math.max(0, state.settings.yearlyTarget - paid))}</td><td class="px-4 py-2">${pct}%</td><td class="px-4 py-2 text-xs text-slate-500">${mPays.length ? mPays[0].updatedAt : m.updatedAt}</td></tr>`;
+    return `<tr><td class="px-5 py-3 font-semibold">${m.name}</td><td class="px-5 py-3 font-bold text-emerald-700">₹${fmt(paid)}</td><td class="px-5 py-3">₹${fmt(Math.max(0, state.settings.yearlyTarget - paid))}</td><td class="px-5 py-3">${pct}%</td></tr>`;
   }).join('');
 
   document.getElementById('paymentHistoryBody').innerHTML = yearPayments.length ? yearPayments.map(p => {
     const mem = state.members.find(m => m.id === p.memberId);
-    return `<tr><td class="px-4 py-2">${mem ? mem.name : ''}</td><td class="px-4 py-2 font-bold text-emerald-700">₹${fmt(p.amount)}</td><td class="px-4 py-2">${p.date}</td><td class="px-4 py-2">${p.note}</td><td class="px-4 py-2 text-xs text-slate-500">${p.updatedAt}</td><td class="px-4 py-2 ${isUnlocked ? '' : 'hidden'}"><button type="button" onclick="deletePayment(${p.id})" class="text-red-600 text-xs">Delete</button></td></tr>`;
-  }).join('') : `<tr><td colspan="6" class="px-4 py-4 text-center text-slate-400">No payments for ${activeYear}.</td></tr>`;
+    return `<tr><td class="px-5 py-3">${mem ? mem.name : ''}</td><td class="px-5 py-3 font-bold text-emerald-700">₹${fmt(p.amount)}</td><td class="px-5 py-3">${p.date}</td><td class="px-5 py-3">${p.note}</td><td class="px-5 py-3 ${isUnlocked ? '' : 'hidden'}"><button type="button" onclick="deletePayment(${p.id})" class="text-red-600 text-xs">Delete</button></td></tr>`;
+  }).join('') : `<tr><td colspan="5" class="px-5 py-4 text-center text-slate-400">No payments for ${activeYear}.</td></tr>`;
 
   document.getElementById('totalTransferredLabel').textContent = fmt(state.transfers.reduce((s, t) => s + t.amount, 0));
-  document.getElementById('transferHistoryBody').innerHTML = state.transfers.map(t => `<tr><td class="px-4 py-2 font-semibold">${t.date}</td><td class="px-4 py-2 font-bold text-emerald-700">₹${fmt(t.amount)}</td><td class="px-4 py-2">${t.recipient}</td><td class="px-4 py-2">${t.note}</td><td class="px-4 py-2 text-xs text-slate-500">${t.updatedAt}</td><td class="px-4 py-2 ${isUnlocked ? '' : 'hidden'}"><button type="button" onclick="deleteTransfer(${t.id})" class="text-red-600 text-xs">Delete</button></td></tr>`).join('');
+  document.getElementById('transferHistoryBody').innerHTML = state.transfers.map(t => `<tr><td class="px-5 py-3 font-semibold">${t.date}</td><td class="px-5 py-3 font-bold text-emerald-700">₹${fmt(t.amount)}</td><td class="px-5 py-3">${t.recipient}</td><td class="px-5 py-3">${t.note}</td><td class="px-5 py-3 ${isUnlocked ? '' : 'hidden'}"><button type="button" onclick="deleteTransfer(${t.id})" class="text-red-600 text-xs">Delete</button></td></tr>`).join('');
 
-  document.getElementById('tripHistoryBody').innerHTML = state.trips.map(t => `<tr><td class="px-4 py-2 font-semibold">${t.cycle}</td><td class="px-4 py-2 font-bold">${t.family}</td><td class="px-4 py-2">₹${fmt(t.ticketCost)}</td><td class="px-4 py-2">₹${fmt(t.shoppingCost)}</td><td class="px-4 py-2 font-bold text-amber-700">₹${fmt(t.ticketCost + t.shoppingCost)}</td><td class="px-4 py-2 text-xs">${t.notes}</td><td class="px-4 py-2 text-xs text-slate-500">${t.updatedAt}</td><td class="px-4 py-2 ${isUnlocked ? '' : 'hidden'}"><button type="button" onclick="deleteTrip(${t.id})" class="text-red-600 text-xs">Delete</button></td></tr>`).join('');
+  document.getElementById('tripHistoryBody').innerHTML = state.trips.map(t => `<tr><td class="px-5 py-3 font-semibold">${t.cycle}</td><td class="px-5 py-3 font-bold">${t.family}</td><td class="px-5 py-3">₹${fmt(t.ticketCost)}</td><td class="px-5 py-3">₹${fmt(t.shoppingCost)}</td><td class="px-5 py-3 font-bold text-amber-700">₹${fmt(t.ticketCost + t.shoppingCost)}</td><td class="px-5 py-3 text-xs">${t.notes}</td><td class="px-5 py-3 ${isUnlocked ? '' : 'hidden'}"><button type="button" onclick="deleteTrip(${t.id})" class="text-red-600 text-xs">Delete</button></td></tr>`).join('');
 
   if (isUnlocked) {
     document.getElementById('setGroupName').value = state.settings.groupName;
@@ -185,7 +179,7 @@ function renderAll() {
     document.getElementById('setTwoYearBudget').value = state.settings.twoYearBudget;
     document.getElementById('setEditCode').value = state.settings.editCode;
     document.getElementById('setAdminPass').value = state.settings.adminPass;
-    document.getElementById('memberSettingsList').innerHTML = state.members.map(m => `<div class="p-2 border rounded bg-slate-50"><p class="text-xs font-bold mb-1">${m.username}</p><div class="grid grid-cols-2 gap-2"><input type="text" id="mName_${m.id}" value="${m.name}" class="px-2 py-1 border rounded text-xs" /><input type="text" id="mPass_${m.id}" value="${m.password}" class="px-2 py-1 border rounded text-xs" /></div></div>`).join('');
+    document.getElementById('memberSettingsList').innerHTML = state.members.map(m => `<div class="p-3 border rounded-xl bg-slate-50"><p class="text-xs font-bold mb-1">${m.username}</p><div class="grid grid-cols-2 gap-2"><input type="text" id="mName_${m.id}" value="${m.name}" class="px-2.5 py-1.5 border rounded-lg text-xs" /><input type="text" id="mPass_${m.id}" value="${m.password}" class="px-2.5 py-1.5 border rounded-lg text-xs" /></div></div>`).join('');
   }
 }
 
@@ -208,4 +202,4 @@ function importBackup(e) {
   const r = new FileReader();
   r.onload = ev => { const p = JSON.parse(ev.target.result); if (p.settings && p.members) { state = p; saveState(); alert('Restored!'); } };
   r.readAsText(f);
-}
+    }

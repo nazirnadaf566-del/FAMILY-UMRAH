@@ -29,12 +29,12 @@
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-950 text-amber-300 text-3xl shadow-lg mb-4 border border-amber-400/30">🕋</div>
         <p class="text-[11px] font-bold tracking-[0.2em] text-amber-700 uppercase">Sacred Family Savings</p>
         <h1 id="loginGroupTitle" class="font-serif-title text-2xl sm:text-3xl font-bold text-slate-900 mt-1">FAMILY UMRAH FUND</h1>
-        <p class="text-xs text-slate-500 mt-1.5">Sign in to track contributions, transfers & 2-year rotation</p>
+        <p class="text-xs text-slate-500 mt-1.5">Sign in to track contributions, transfers & trips</p>
       </div>
       <div class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Username</label>
-          <input type="text" id="loginUser" autocapitalize="none" placeholder="admin or member1..8"
+          <input type="text" id="loginUser" autocapitalize="none" placeholder="Enter your username"
             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none transition" />
         </div>
         <div>
@@ -47,10 +47,6 @@
           class="w-full py-3 bg-gradient-to-r from-emerald-800 to-emerald-700 hover:from-emerald-900 hover:to-emerald-800 text-white font-semibold rounded-xl shadow-md transition transform active:scale-[0.99]">
           Sign In to Portal
         </button>
-      </div>
-      <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex justify-between">
-        <span><strong>Admin:</strong> admin / admin123</span>
-        <span><strong>Members:</strong> member1–8 / umrah123</span>
       </div>
     </div>
   </div>
@@ -91,8 +87,8 @@
           </div>
         </div>
 
-        <!-- YEAR & ROTATION BAR -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
+        <!-- YEAR BAR -->
+        <div class="flex items-center justify-between pt-4">
           <div class="flex items-center gap-2.5 bg-white/10 px-3.5 py-1.5 rounded-xl border border-white/10">
             <span class="text-xs text-emerald-200 font-medium">Active Year</span>
             <select id="yearSelect" onchange="changeYear(this.value)"
@@ -102,9 +98,6 @@
               <option value="2027" class="text-slate-900">2027</option>
               <option value="2028" class="text-slate-900">2028</option>
             </select>
-          </div>
-          <div class="text-xs text-amber-200/90 bg-amber-500/10 border border-amber-400/25 px-3.5 py-1.5 rounded-xl">
-            ✨ Rotation Policy: <strong>1 Family Every 2 Years</strong> · Auto Carry-Forward
           </div>
         </div>
       </div>
@@ -164,7 +157,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50/80 text-slate-500 text-[11px] uppercase tracking-wider">
-                <tr><th class="px-5 py-3">Member</th><th class="px-5 py-3">Paid</th><th class="px-5 py-3">Remaining</th><th class="px-5 py-3">Completion</th><th class="px-5 py-3">Last Changed</th></tr>
+                <tr><th class="px-5 py-3">Member</th><th class="px-5 py-3">Paid</th><th class="px-5 py-3">Remaining</th><th class="px-5 py-3">Completion</th></tr>
               </thead>
               <tbody id="memberProgressBody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -178,7 +171,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50/80 text-slate-500 text-[11px] uppercase tracking-wider">
-                <tr><th class="px-5 py-3">Member</th><th class="px-5 py-3">Amount</th><th class="px-5 py-3">Date</th><th class="px-5 py-3">Note</th><th class="px-5 py-3">Edited On</th><th class="px-5 py-3 admin-col hidden">Action</th></tr>
+                <tr><th class="px-5 py-3">Member</th><th class="px-5 py-3">Amount</th><th class="px-5 py-3">Date</th><th class="px-5 py-3">Note</th><th class="px-5 py-3 admin-col hidden">Action</th></tr>
               </thead>
               <tbody id="paymentHistoryBody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -189,7 +182,7 @@
       <!-- SECTION 2: TRANSFERS -->
       <section id="sec-transfers" class="hidden space-y-5">
         <div id="addTransferBox" class="hidden bg-amber-50/90 border border-amber-300/70 p-5 rounded-2xl shadow-sm" data-html2canvas-ignore="true">
-          <p class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-3">+ Log Dated Transfer (e.g. ₹50K / ₹90K / ₹60K)</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-3">+ Log Dated Transfer</p>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
             <input type="date" id="trDate" class="px-3.5 py-2.5 border border-amber-200 rounded-xl text-sm bg-white" />
             <input type="number" id="trAmount" placeholder="Amount (₹)" class="px-3.5 py-2.5 border border-amber-200 rounded-xl text-sm bg-white" />
@@ -206,7 +199,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50/80 text-slate-500 text-[11px] uppercase tracking-wider">
-                <tr><th class="px-5 py-3">Date</th><th class="px-5 py-3">Amount</th><th class="px-5 py-3">Recipient</th><th class="px-5 py-3">Details</th><th class="px-5 py-3">Edited On</th><th class="px-5 py-3 admin-col hidden">Action</th></tr>
+                <tr><th class="px-5 py-3">Date</th><th class="px-5 py-3">Amount</th><th class="px-5 py-3">Recipient</th><th class="px-5 py-3">Details</th><th class="px-5 py-3 admin-col hidden">Action</th></tr>
               </thead>
               <tbody id="transferHistoryBody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -234,7 +227,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50/80 text-slate-500 text-[11px] uppercase tracking-wider">
-                <tr><th class="px-5 py-3">Cycle</th><th class="px-5 py-3">Family</th><th class="px-5 py-3">Tickets</th><th class="px-5 py-3">Shopping</th><th class="px-5 py-3">Total</th><th class="px-5 py-3">Notes</th><th class="px-5 py-3">Edited On</th><th class="px-5 py-3 admin-col hidden">Action</th></tr>
+                <tr><th class="px-5 py-3">Cycle</th><th class="px-5 py-3">Family</th><th class="px-5 py-3">Tickets</th><th class="px-5 py-3">Shopping</th><th class="px-5 py-3">Total</th><th class="px-5 py-3">Notes</th><th class="px-5 py-3 admin-col hidden">Action</th></tr>
               </thead>
               <tbody id="tripHistoryBody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -270,12 +263,4 @@
             <h3 class="font-serif-title font-bold text-base text-slate-900">Members & Passwords</h3>
             <div id="memberSettingsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             <button type="button" onclick="saveMemberSettings()" class="px-5 py-2.5 bg-emerald-800 text-white text-xs font-bold rounded-xl">Save Members</button>
-          </div>
-        </div>
-        <div id="nonAdminSettingsNotice" class="bg-white p-4 rounded-2xl border text-xs text-slate-600">Sign in as <strong>admin</strong> and unlock Edit Mode (code <code>786786</code>) to modify settings.</div>
-      </section>
-    </main>
-  </div>
-  <script src="app.js"></script>
-</body>
-</html>
+ 
